@@ -34,6 +34,22 @@ docs/
   ai/                      ← how the AI ecosystem works and how to set up each tool
 ```
 
+## Setup: your own Firebase project
+
+The Firebase config files are **not in the repository** (`.gitignore` excludes them):
+
+- `lib/firebase_options.dart`
+- `android/app/google-services.json`
+
+Generate them for your own Firebase project before the first build:
+
+```bash
+dart pub global activate flutterfire_cli
+flutterfire configure            # pick or create your Firebase project
+```
+
+Without them, the app doesn't compile (`firebase_options.dart` is missing).
+
 ## Quick start
 
 ```bash
