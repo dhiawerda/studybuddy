@@ -68,64 +68,77 @@ class _DeckState extends State<_Deck> {
   }
 
   @override
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<FlashcardsCubit, FlashcardsState>(
+    builder: (context, state) => Column(
+      children: [
+        const SizedBox(height: 16),
+        Text(
+          '${state.index + 1} / ${state.cards.length}',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: PageView.builder(
+            controller: _pages,
+            itemCount: state.cards.length,
+            onPageChanged: context.read<FlashcardsCubit>().showCard,
+            itemBuilder: (_, index) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: FlipCard(card: state.cards[index]),
+            ),
+          ),
+        ),
+        _DeckControls(
+          onPrevious: state.index == 0
+              ? null
+              : () => _pages.previousPage(
+                  duration: _duration,
+                  curve: Curves.easeOut,
+                ),
+          onNext: state.index == state.cards.length - 1
+              ? null
+              : () =>
+                    _pages.nextPage(duration: _duration, curve: Curves.easeOut),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Previous / next arrows (null = disabled at either end of the deck).
+class _DeckControls extends StatelessWidget {
+  const _DeckControls({required this.onPrevious, required this.onNext});
+
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return BlocBuilder<FlashcardsCubit, FlashcardsState>(
-      builder: (context, state) => Column(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+      child: Row(
         children: [
-          const SizedBox(height: 16),
-          Text(
-            '${state.index + 1} / ${state.cards.length}',
-            style: theme.textTheme.titleMedium,
+          IconButton.outlined(
+            tooltip: 'Previous card',
+            onPressed: onPrevious,
+            icon: const Icon(Icons.chevron_left),
           ),
-          const SizedBox(height: 12),
           Expanded(
-            child: PageView.builder(
-              controller: _pages,
-              itemCount: state.cards.length,
-              onPageChanged: context.read<FlashcardsCubit>().showCard,
-              itemBuilder: (_, index) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: FlipCard(card: state.cards[index]),
+            child: Text(
+              'Swipe or use the arrows',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-            child: Row(
-              children: [
-                IconButton.outlined(
-                  tooltip: 'Previous card',
-                  onPressed: state.index == 0
-                      ? null
-                      : () => _pages.previousPage(
-                          duration: _duration,
-                          curve: Curves.easeOut,
-                        ),
-                  icon: const Icon(Icons.chevron_left),
-                ),
-                Expanded(
-                  child: Text(
-                    'Swipe or use the arrows',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                IconButton.filled(
-                  tooltip: 'Next card',
-                  onPressed: state.index == state.cards.length - 1
-                      ? null
-                      : () => _pages.nextPage(
-                          duration: _duration,
-                          curve: Curves.easeOut,
-                        ),
-                  icon: const Icon(Icons.chevron_right),
-                ),
-              ],
-            ),
+          IconButton.filled(
+            tooltip: 'Next card',
+            onPressed: onNext,
+            icon: const Icon(Icons.chevron_right),
           ),
         ],
       ),

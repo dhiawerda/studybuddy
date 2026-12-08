@@ -111,21 +111,32 @@ class _Face extends StatelessWidget {
               ),
             ),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.touch_app_outlined, size: 18, color: colors.outline),
-              const SizedBox(width: 6),
-              Text(
-                isBack ? 'Tap to see the question' : 'Tap to flip',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: colors.outline,
-                ),
-              ),
-            ],
-          ),
+          _FlipHint(isBack: isBack),
         ],
       ),
+    );
+  }
+}
+
+class _FlipHint extends StatelessWidget {
+  const _FlipHint({required this.isBack});
+
+  final bool isBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final outline = theme.colorScheme.outline;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.touch_app_outlined, size: 18, color: outline),
+        const SizedBox(width: 6),
+        Text(
+          isBack ? 'Tap to see the question' : 'Tap to flip',
+          style: theme.textTheme.labelMedium?.copyWith(color: outline),
+        ),
+      ],
     );
   }
 }

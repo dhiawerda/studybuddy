@@ -82,6 +82,8 @@ final quizSchema = Schema.object(properties: {
 > - An extra `StudyHubCubit` loads the note (via `GetNote`) for the hub: all three tabs need its title and content, and passing the note from the editor would not survive a reload and could carry unsaved text.
 > - The `Note` entity gets `summaryUpdatedAt` (already in the Firestore data model, `docs/architecture.md` § 8) for AC4's date and AC5's "note changed" check.
 > - Model chosen by the developer (the teacher left it open): `gemini-3.8-flash`, Stable on the Gemini Developer API, checked on the Firebase AI Logic models page on 2026-12-08.
+>
+> **Deviation (approved by the developer, 2026-12-09):** `minNoteLength = 200` lives in the study_tools domain (`StudyToolsValidators.minNoteLength`), not in `ai_config.dart`. The use cases enforce AC2, and the domain may only import `core/error`.
 
 ## 7. Errors and edge cases
 

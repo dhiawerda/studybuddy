@@ -35,37 +35,7 @@ class QuizResultView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Center(
-              child: SizedBox.square(
-                dimension: 168,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CircularProgressIndicator(
-                      value: correct / total,
-                      strokeWidth: 14,
-                      strokeCap: StrokeCap.round,
-                      backgroundColor: colors.surfaceContainerHigh,
-                    ),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '$correct/$total',
-                          style: theme.textTheme.headlineLarge?.copyWith(
-                            fontSize: 44,
-                          ),
-                        ),
-                        Text(
-                          'Score',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+              child: _ScoreRing(correct: correct, total: total),
             ),
             const SizedBox(height: 32),
             Text(
@@ -95,6 +65,49 @@ class QuizResultView extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Ring filled to the score, with "x/5" and "Score" inside.
+class _ScoreRing extends StatelessWidget {
+  const _ScoreRing({required this.correct, required this.total});
+
+  final int correct;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return SizedBox.square(
+      dimension: 168,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CircularProgressIndicator(
+            value: correct / total,
+            strokeWidth: 14,
+            strokeCap: StrokeCap.round,
+            backgroundColor: colors.surfaceContainerHigh,
+          ),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '$correct/$total',
+                style: theme.textTheme.headlineLarge?.copyWith(fontSize: 44),
+              ),
+              Text(
+                'Score',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

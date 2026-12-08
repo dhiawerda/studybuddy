@@ -75,95 +75,124 @@ class _SubjectNotesView extends StatelessWidget {
   }
 
   @override
+  Widget build(BuildContext context) => BlocConsumer<NotesCubit, NotesState>(
+    listenWhen: (previous, current) =>
+        (current.actionMessage != null &&
+            previous.actionMessage != current.actionMessage) ||
+        (current.subjectGone && !previous.subjectGone),
+    listener: _onState,
+    builder: (context, state) {
+      final subject = state.subject;
+      return Scaffold(
+        appBar: AppBar(
+          leading: BackButton(onPressed: () => _back(context)),
+          titleSpacing: 0,
+          title: _SubjectTitle(subject),
+          actions: [
+            if (subject != null)
+              _SubjectMenu(
+                onRename: () => _rename(context, subject),
+                onDelete: () => _delete(context, subject),
+              ),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => context.push(AppRouter.newNote(subjectId)),
+          icon: const Icon(Icons.edit_outlined),
+          label: const Text('New note'),
+        ),
+        body: _NotesBody(subjectId: subjectId, state: state),
+      );
+    },
+  );
+}
+
+/// Color dot + subject name (empty until the subject has loaded).
+class _SubjectTitle extends StatelessWidget {
+  const _SubjectTitle(this.subject);
+
+  final Subject? subject;
+
+  @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return BlocConsumer<NotesCubit, NotesState>(
-      listenWhen: (previous, current) =>
-          (current.actionMessage != null &&
-              previous.actionMessage != current.actionMessage) ||
-          (current.subjectGone && !previous.subjectGone),
-      listener: _onState,
-      builder: (context, state) {
-        final subject = state.subject;
-        return Scaffold(
-          appBar: AppBar(
-            leading: BackButton(onPressed: () => _back(context)),
-            titleSpacing: 0,
-            title: Row(
-              children: [
-                if (subject != null)
-                  Container(
-                    width: 12,
-                    height: 12,
-                    margin: const EdgeInsets.only(right: 10),
-                    decoration: BoxDecoration(
-                      color: Color(subject.colorValue),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                Expanded(
-                  child: Text(
-                    subject?.name ?? '',
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-              ],
+    final subject = this.subject;
+    return Row(
+      children: [
+        if (subject != null)
+          Container(
+            width: 12,
+            height: 12,
+            margin: const EdgeInsets.only(right: 10),
+            decoration: BoxDecoration(
+              color: Color(subject.colorValue),
+              shape: BoxShape.circle,
             ),
-            actions: [
-              if (subject != null)
-                PopupMenuButton<_Menu>(
-                  tooltip: 'Subject options',
-                  onSelected: (choice) => switch (choice) {
-                    _Menu.rename => _rename(context, subject),
-                    _Menu.delete => _delete(context, subject),
-                  },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(
-                      value: _Menu.rename,
-                      child: Text('Rename subject'),
-                    ),
-                    PopupMenuItem(
-                      value: _Menu.delete,
-                      child: Text('Delete subject'),
-                    ),
-                  ],
-                ),
-            ],
           ),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => context.push(AppRouter.newNote(subjectId)),
-            icon: const Icon(Icons.edit_outlined),
-            label: const Text('New note'),
+        Expanded(
+          child: Text(
+            subject?.name ?? '',
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
-          body: switch (state.status) {
-            NotesStatus.failure => LoadErrorView(
-              message: state.errorMessage ?? 'Something went wrong.',
-              onRetry: () => context.read<NotesCubit>().watch(subjectId),
-            ),
-            NotesStatus.success when state.notes.isEmpty => EmptyStateView(
-              icon: Icons.note_alt_outlined,
-              title: 'No notes yet',
-              message: 'Write your first note for this subject',
-              actionLabel: 'New note',
-              onAction: () => context.push(AppRouter.newNote(subjectId)),
-            ),
-            NotesStatus.success => ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-              itemCount: state.notes.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final note = state.notes[index];
-                return NoteTile(
-                  note: note,
-                  onTap: () => context.push(AppRouter.note(subjectId, note.id)),
-                );
-              },
-            ),
-            _ => const Center(child: CircularProgressIndicator()),
-          },
-        );
-      },
+        ),
+      ],
     );
   }
+}
+
+/// Rename / Delete subject (AC4, AC5).
+class _SubjectMenu extends StatelessWidget {
+  const _SubjectMenu({required this.onRename, required this.onDelete});
+
+  final VoidCallback onRename;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<_Menu>(
+    tooltip: 'Subject options',
+    onSelected: (choice) => switch (choice) {
+      _Menu.rename => onRename(),
+      _Menu.delete => onDelete(),
+    },
+    itemBuilder: (_) => const [
+      PopupMenuItem(value: _Menu.rename, child: Text('Rename subject')),
+      PopupMenuItem(value: _Menu.delete, child: Text('Delete subject')),
+    ],
+  );
+}
+
+/// Loading · error + retry · empty · list (AC6, AC7).
+class _NotesBody extends StatelessWidget {
+  const _NotesBody({required this.subjectId, required this.state});
+
+  final String subjectId;
+  final NotesState state;
+
+  @override
+  Widget build(BuildContext context) => switch (state.status) {
+    NotesStatus.failure => LoadErrorView(
+      message: state.errorMessage ?? 'Something went wrong.',
+      onRetry: () => context.read<NotesCubit>().watch(subjectId),
+    ),
+    NotesStatus.success when state.notes.isEmpty => EmptyStateView(
+      icon: Icons.note_alt_outlined,
+      title: 'No notes yet',
+      message: 'Write your first note for this subject',
+      actionLabel: 'New note',
+      onAction: () => context.push(AppRouter.newNote(subjectId)),
+    ),
+    NotesStatus.success => ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      itemCount: state.notes.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final note = state.notes[index];
+        return NoteTile(
+          note: note,
+          onTap: () => context.push(AppRouter.note(subjectId, note.id)),
+        );
+      },
+    ),
+    _ => const Center(child: CircularProgressIndicator()),
+  };
 }

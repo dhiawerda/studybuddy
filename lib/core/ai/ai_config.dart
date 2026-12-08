@@ -9,9 +9,6 @@ abstract final class AiConfig {
   /// no shutdown date listed. Check that page again before changing it.
   static const String model = 'gemini-3.8-flash';
 
-  /// A note needs at least this many characters to use the AI tools.
-  static const int minNoteLength = 200;
-
   /// Number of questions in a generated quiz.
   static const int quizSize = 5;
 

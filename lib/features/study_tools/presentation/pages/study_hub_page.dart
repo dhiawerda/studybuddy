@@ -94,66 +94,83 @@ class _ReadyHub extends StatelessWidget {
   final VoidCallback onBack;
 
   @override
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => sl<SummaryCubit>()..show(note)),
+      BlocProvider(create: (_) => sl<QuizCubit>()),
+      BlocProvider(create: (_) => sl<FlashcardsCubit>()),
+    ],
+    child: DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: _HubAppBar(title: note.title, onBack: onBack),
+        body: TabBarView(
+          children: [
+            SummaryTab(note: note, canUseAi: canUseAi),
+            QuizTab(note: note, canUseAi: canUseAi),
+            FlashcardsTab(note: note, canUseAi: canUseAi),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// "Study" + the note title, with the Summary / Quiz / Flashcards tabs.
+class _HubAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const _HubAppBar({required this.title, required this.onBack});
+
+  static const double _toolbarHeight = 68;
+  static const double _tabsHeight = 48;
+
+  final String title;
+  final VoidCallback onBack;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(_toolbarHeight + _tabsHeight);
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => sl<SummaryCubit>()..show(note)),
-        BlocProvider(create: (_) => sl<QuizCubit>()),
-        BlocProvider(create: (_) => sl<FlashcardsCubit>()),
-      ],
-      child: DefaultTabController(
-        length: 3,
-        child: Scaffold(
-          appBar: AppBar(
-            leading: BackButton(onPressed: onBack),
-            titleSpacing: 0,
-            toolbarHeight: 68,
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Study',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                Text(
-                  note.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleLarge,
-                ),
-              ],
+    return AppBar(
+      leading: BackButton(onPressed: onBack),
+      titleSpacing: 0,
+      toolbarHeight: _toolbarHeight,
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Study',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(48),
-              child: ColoredBox(
-                color: theme.colorScheme.surfaceContainerLow,
-                child: const TabBar(
-                  tabs: [
-                    Tab(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.auto_awesome, size: 18),
-                          SizedBox(width: 6),
-                          Text('Summary'),
-                        ],
-                      ),
-                    ),
-                    Tab(text: 'Quiz'),
-                    Tab(text: 'Flashcards'),
+          ),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleLarge,
+          ),
+        ],
+      ),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(_tabsHeight),
+        child: ColoredBox(
+          color: theme.colorScheme.surfaceContainerLow,
+          child: const TabBar(
+            tabs: [
+              Tab(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.auto_awesome, size: 18),
+                    SizedBox(width: 6),
+                    Text('Summary'),
                   ],
                 ),
               ),
-            ),
-          ),
-          body: TabBarView(
-            children: [
-              SummaryTab(note: note, canUseAi: canUseAi),
-              QuizTab(note: note, canUseAi: canUseAi),
-              FlashcardsTab(note: note, canUseAi: canUseAi),
+              Tab(text: 'Quiz'),
+              Tab(text: 'Flashcards'),
             ],
           ),
         ),

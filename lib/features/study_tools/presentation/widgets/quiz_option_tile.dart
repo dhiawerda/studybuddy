@@ -23,41 +23,15 @@ class QuizOptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final (border, fill, badge, onBadge, textColor, icon) = switch (look) {
-      QuizOptionLook.neutral => (
-        colors.outlineVariant,
-        colors.surfaceContainerLowest,
-        colors.surfaceContainer,
-        colors.onSurface,
-        colors.onSurface,
-        null,
-      ),
-      QuizOptionLook.correct => (
-        colors.secondary,
-        colors.secondaryContainer.withValues(alpha: 0.6),
-        colors.secondary,
-        colors.onSecondary,
-        colors.onSurface,
-        Icons.check_circle_outline,
-      ),
-      QuizOptionLook.wrong => (
-        colors.error,
-        colors.errorContainer.withValues(alpha: 0.6),
-        colors.error,
-        colors.onError,
-        colors.error,
-        Icons.cancel_outlined,
-      ),
-    };
+    final style = _OptionStyle.of(look, theme.colorScheme);
     return Semantics(
       button: true,
       label: 'Option $letter',
       child: Material(
-        color: fill,
+        color: style.fill,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: border),
+          side: BorderSide(color: style.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -66,34 +40,19 @@ class QuizOptionTile extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                Container(
-                  width: 30,
-                  height: 30,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: badge,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    letter,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: onBadge,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+                _LetterBadge(letter: letter, style: style),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
                     text,
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      color: textColor,
+                      color: style.text,
                     ),
                   ),
                 ),
-                if (icon != null) ...[
+                if (style.icon case final icon?) ...[
                   const SizedBox(width: 8),
-                  Icon(icon, color: border),
+                  Icon(icon, color: style.border),
                 ],
               ],
             ),
@@ -102,4 +61,73 @@ class QuizOptionTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The colors and icon of one [QuizOptionLook].
+class _OptionStyle {
+  const _OptionStyle({
+    required this.border,
+    required this.fill,
+    required this.badge,
+    required this.onBadge,
+    required this.text,
+    this.icon,
+  });
+
+  factory _OptionStyle.of(QuizOptionLook look, ColorScheme colors) =>
+      switch (look) {
+        QuizOptionLook.neutral => _OptionStyle(
+          border: colors.outlineVariant,
+          fill: colors.surfaceContainerLowest,
+          badge: colors.surfaceContainer,
+          onBadge: colors.onSurface,
+          text: colors.onSurface,
+        ),
+        QuizOptionLook.correct => _OptionStyle(
+          border: colors.secondary,
+          fill: colors.secondaryContainer.withValues(alpha: 0.6),
+          badge: colors.secondary,
+          onBadge: colors.onSecondary,
+          text: colors.onSurface,
+          icon: Icons.check_circle_outline,
+        ),
+        QuizOptionLook.wrong => _OptionStyle(
+          border: colors.error,
+          fill: colors.errorContainer.withValues(alpha: 0.6),
+          badge: colors.error,
+          onBadge: colors.onError,
+          text: colors.error,
+          icon: Icons.cancel_outlined,
+        ),
+      };
+
+  final Color border;
+  final Color fill;
+  final Color badge;
+  final Color onBadge;
+  final Color text;
+  final IconData? icon;
+}
+
+class _LetterBadge extends StatelessWidget {
+  const _LetterBadge({required this.letter, required this.style});
+
+  final String letter;
+  final _OptionStyle style;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 30,
+    height: 30,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: style.badge,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text(
+      letter,
+      style: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(color: style.onBadge, fontWeight: FontWeight.w600),
+    ),
+  );
 }

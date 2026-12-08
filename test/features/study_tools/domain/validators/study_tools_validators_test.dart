@@ -4,6 +4,10 @@ import 'package:studybuddy/features/study_tools/domain/validators/study_tools_va
 void main() {
   const hint = 'Write at least 200 characters to use AI tools';
 
+  test('the minimum is 200 characters (spec F3 AC2)', () {
+    expect(StudyToolsValidators.minNoteLength, 200);
+  });
+
   test('200 characters or more is valid', () {
     expect(StudyToolsValidators.noteContent('a' * 200), isNull);
   });
