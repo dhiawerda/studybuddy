@@ -8,7 +8,7 @@ import 'package:studybuddy/features/auth/presentation/cubit/profile_state.dart';
 import 'package:studybuddy/features/auth/presentation/pages/profile_page.dart';
 
 import '../../helpers.dart';
-import 'pump_page.dart';
+import '../../../../helpers/pump_page.dart';
 
 class MockProfileCubit extends MockCubit<ProfileState>
     implements ProfileCubit {}

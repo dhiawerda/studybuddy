@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/app_user.dart';
-import 'labeled_text_field.dart';
+import '../../../../core/widgets/labeled_text_field.dart';
 import 'profile_header.dart';
-import 'submit_button.dart';
+import '../../../../core/widgets/submit_button.dart';
 
 /// Profile content: header, editable name, read-only email, sign out.
 class ProfileForm extends StatefulWidget {

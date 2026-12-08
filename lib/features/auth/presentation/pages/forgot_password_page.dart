@@ -8,10 +8,10 @@ import '../cubit/forgot_password_cubit.dart';
 import '../cubit/forgot_password_state.dart';
 import '../widgets/auth_heading.dart';
 import '../widgets/auth_scaffold.dart';
-import '../widgets/labeled_text_field.dart';
+import '../../../../core/widgets/labeled_text_field.dart';
 import '../widgets/reset_sent_card.dart';
-import '../widgets/show_message.dart';
-import '../widgets/submit_button.dart';
+import '../../../../core/widgets/show_message.dart';
+import '../../../../core/widgets/submit_button.dart';
 
 class ForgotPasswordPage extends StatelessWidget {
   const ForgotPasswordPage({super.key});

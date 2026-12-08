@@ -7,7 +7,7 @@ import 'package:studybuddy/features/auth/presentation/cubit/register_cubit.dart'
 import 'package:studybuddy/features/auth/presentation/cubit/register_state.dart';
 import 'package:studybuddy/features/auth/presentation/pages/register_page.dart';
 
-import 'pump_page.dart';
+import '../../../../helpers/pump_page.dart';
 
 class MockRegisterCubit extends MockCubit<RegisterState>
     implements RegisterCubit {}

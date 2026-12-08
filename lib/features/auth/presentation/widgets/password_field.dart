@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'labeled_text_field.dart';
+import '../../../../core/widgets/labeled_text_field.dart';
 
 /// Password field with a show/hide eye button (purely visual state).
 class PasswordField extends StatefulWidget {

@@ -8,7 +8,7 @@ import 'package:studybuddy/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:studybuddy/features/auth/presentation/cubit/login_state.dart';
 import 'package:studybuddy/features/auth/presentation/pages/login_page.dart';
 
-import 'pump_page.dart';
+import '../../../../helpers/pump_page.dart';
 
 class MockLoginCubit extends MockCubit<LoginState> implements LoginCubit {}
 

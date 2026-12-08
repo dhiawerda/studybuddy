@@ -11,10 +11,10 @@ import '../widgets/app_logo.dart';
 import '../widgets/auth_heading.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/footer_link.dart';
-import '../widgets/labeled_text_field.dart';
+import '../../../../core/widgets/labeled_text_field.dart';
 import '../widgets/password_field.dart';
-import '../widgets/show_message.dart';
-import '../widgets/submit_button.dart';
+import '../../../../core/widgets/show_message.dart';
+import '../../../../core/widgets/submit_button.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});

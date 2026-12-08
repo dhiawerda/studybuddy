@@ -6,9 +6,9 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_router.dart';
 import '../cubit/profile_cubit.dart';
 import '../cubit/profile_state.dart';
-import '../widgets/load_error_view.dart';
+import '../../../../core/widgets/load_error_view.dart';
 import '../widgets/profile_form.dart';
-import '../widgets/show_message.dart';
+import '../../../../core/widgets/show_message.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});

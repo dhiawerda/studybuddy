@@ -16,6 +16,23 @@ import '../../features/auth/presentation/cubit/forgot_password_cubit.dart';
 import '../../features/auth/presentation/cubit/login_cubit.dart';
 import '../../features/auth/presentation/cubit/profile_cubit.dart';
 import '../../features/auth/presentation/cubit/register_cubit.dart';
+import '../../features/notes/data/repositories/notes_repository_impl.dart';
+import '../../features/notes/domain/repositories/notes_repository.dart';
+import '../../features/notes/domain/usecases/create_note.dart';
+import '../../features/notes/domain/usecases/delete_note.dart';
+import '../../features/notes/domain/usecases/get_note.dart';
+import '../../features/notes/domain/usecases/update_note.dart';
+import '../../features/notes/domain/usecases/watch_notes.dart';
+import '../../features/notes/presentation/cubit/note_editor_cubit.dart';
+import '../../features/notes/presentation/cubit/notes_cubit.dart';
+import '../../features/subjects/data/repositories/subjects_repository_impl.dart';
+import '../../features/subjects/domain/repositories/subjects_repository.dart';
+import '../../features/subjects/domain/usecases/count_notes.dart';
+import '../../features/subjects/domain/usecases/create_subject.dart';
+import '../../features/subjects/domain/usecases/delete_subject.dart';
+import '../../features/subjects/domain/usecases/rename_subject.dart';
+import '../../features/subjects/domain/usecases/watch_subjects.dart';
+import '../../features/subjects/presentation/cubit/subjects_cubit.dart';
 
 /// Service locator used by the whole app.
 final sl = GetIt.instance;
@@ -29,6 +46,8 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
 
   _initAuth();
+  _initSubjects();
+  _initNotes();
 }
 
 void _initAuth() {
@@ -48,4 +67,31 @@ void _initAuth() {
     ..registerFactory(() => RegisterCubit(sl(), sl()))
     ..registerFactory(() => ForgotPasswordCubit(sl()))
     ..registerFactory(() => ProfileCubit(sl(), sl(), sl()));
+}
+
+void _initSubjects() {
+  sl
+    ..registerLazySingleton<SubjectsRepository>(
+      () => SubjectsRepositoryImpl(sl(), sl()),
+    )
+    ..registerLazySingleton(() => WatchSubjects(sl()))
+    ..registerLazySingleton(() => CreateSubject(sl()))
+    ..registerLazySingleton(() => RenameSubject(sl()))
+    ..registerLazySingleton(() => DeleteSubject(sl()))
+    ..registerLazySingleton(() => CountNotes(sl()))
+    ..registerFactory(() => SubjectsCubit(sl(), sl(), sl(), sl(), sl()));
+}
+
+void _initNotes() {
+  sl
+    ..registerLazySingleton<NotesRepository>(
+      () => NotesRepositoryImpl(sl(), sl()),
+    )
+    ..registerLazySingleton(() => WatchNotes(sl()))
+    ..registerLazySingleton(() => GetNote(sl()))
+    ..registerLazySingleton(() => CreateNote(sl()))
+    ..registerLazySingleton(() => UpdateNote(sl()))
+    ..registerLazySingleton(() => DeleteNote(sl()))
+    ..registerFactory(() => NotesCubit(sl(), sl(), sl(), sl(), sl()))
+    ..registerFactory(() => NoteEditorCubit(sl(), sl(), sl(), sl()));
 }

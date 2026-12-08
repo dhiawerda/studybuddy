@@ -7,7 +7,7 @@ import 'package:studybuddy/features/auth/presentation/cubit/forgot_password_cubi
 import 'package:studybuddy/features/auth/presentation/cubit/forgot_password_state.dart';
 import 'package:studybuddy/features/auth/presentation/pages/forgot_password_page.dart';
 
-import 'pump_page.dart';
+import '../../../../helpers/pump_page.dart';
 
 class MockForgotPasswordCubit extends MockCubit<ForgotPasswordState>
     implements ForgotPasswordCubit {}
