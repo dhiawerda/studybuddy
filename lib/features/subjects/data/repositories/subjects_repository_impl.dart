@@ -26,17 +26,26 @@ class SubjectsRepositoryImpl implements SubjectsRepository {
       _subjects.doc(subjectId).collection('notes');
 
   @override
-  Stream<List<Subject>> watchSubjects() => withFailures(
-    _subjects
-        .orderBy('createdAt')
-        .snapshots()
-        .map(
-          (snapshot) => [
-            for (final doc in snapshot.docs)
-              SubjectModel.fromMap(doc.id, doc.data()).toEntity(),
-          ],
-        ),
-  );
+  Stream<List<Subject>> watchSubjects() {
+    final CollectionReference<Map<String, dynamic>> subjects;
+    try {
+      subjects = _subjects;
+    } on Failure catch (failure) {
+      // Signed out: report it on the stream, where the Cubit listens.
+      return Stream.error(failure);
+    }
+    return withFailures(
+      subjects
+          .orderBy('createdAt')
+          .snapshots()
+          .map(
+            (snapshot) => [
+              for (final doc in snapshot.docs)
+                SubjectModel.fromMap(doc.id, doc.data()).toEntity(),
+            ],
+          ),
+    );
+  }
 
   @override
   Future<void> createSubject({

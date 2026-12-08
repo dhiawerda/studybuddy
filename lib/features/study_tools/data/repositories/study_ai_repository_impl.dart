@@ -54,8 +54,10 @@ class StudyAiRepositoryImpl implements StudyAiRepository {
       throw const AiFailure(_busy);
     } on ServerException {
       throw const AiFailure(_busy);
-    } on Object {
-      // App Check not set up, no connection, blocked answer…: never crash.
+    } on Exception {
+      // FirebaseAIException (App Check not set up, blocked answer…), no
+      // connection…: never crash. A programming Error is not caught, so a
+      // bug doesn't hide behind "AI couldn't generate this".
       throw const AiFailure(StudyAiParser.invalidMessage);
     }
   }

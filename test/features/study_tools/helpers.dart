@@ -1,4 +1,6 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:studybuddy/core/error/failure.dart';
 import 'package:studybuddy/features/notes/domain/entities/note.dart';
 import 'package:studybuddy/features/study_tools/domain/entities/flashcard.dart';
 import 'package:studybuddy/features/study_tools/domain/entities/quiz_question.dart';
@@ -16,6 +18,15 @@ final tLongNote = Note(
       'other vertex of a weighted graph whose edge weights are not negative. '
       'It keeps a min-priority queue of tentative distances and relaxes the '
       'outgoing edges of the closest unvisited vertex at each step.',
+  updatedAt: DateTime(2026, 12, 8, 10),
+);
+
+/// A note too short for the AI tools (< 200 characters, spec F3 AC2).
+final tShortNote = Note(
+  id: 'note-2',
+  subjectId: 'sub-1',
+  title: 'BFS',
+  content: 'Breadth-first search visits vertices level by level.',
   updatedAt: DateTime(2026, 12, 8, 10),
 );
 
@@ -39,3 +50,10 @@ List<Flashcard> tCards() => [
   for (var i = 0; i < 8; i++)
     Flashcard(front: 'Term ${i + 1}', back: 'Answer ${i + 1}'),
 ];
+
+/// The failure the AI use cases throw for a note that is too short (AC2).
+final isShortNoteFailure = isA<ValidationFailure>().having(
+  (failure) => failure.message,
+  'message',
+  'Write at least 200 characters to use AI tools',
+);

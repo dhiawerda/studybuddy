@@ -34,5 +34,6 @@ class Note extends Equatable {
     content,
     summary,
     updatedAt,
+    summaryUpdatedAt,
   ];
 }

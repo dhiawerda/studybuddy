@@ -10,11 +10,4 @@ void main() {
   test('edited while the server time is pending', () {
     expect(NoteFormat.edited(null), 'Edited just now');
   });
-
-  test('count groups thousands with a space', () {
-    expect(NoteFormat.count(0), '0');
-    expect(NoteFormat.count(999), '999');
-    expect(NoteFormat.count(1240), '1 240');
-    expect(NoteFormat.count(20000), '20 000');
-  });
 }

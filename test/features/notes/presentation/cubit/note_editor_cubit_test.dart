@@ -210,6 +210,31 @@ void main() {
     );
   });
 
+  group('save a note deleted elsewhere (spec F2 § 7)', () {
+    blocTest<NoteEditorCubit, NoteEditorState>(
+      'emits notFound "This note was deleted" instead of saved',
+      setUp: () {
+        stubGet();
+        when(anyUpdate)
+            .thenThrow(const NotFoundFailure('This note was deleted'));
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load(subjectId: 'sub-1', noteId: 'note-1');
+        await cubit.save(title: 'BFS', content: 'Edited');
+      },
+      skip: 2,
+      expect: () => [
+        NoteEditorState(status: NoteEditorStatus.saving, note: tNote),
+        NoteEditorState(
+          status: NoteEditorStatus.notFound,
+          note: tNote,
+          errorMessage: 'This note was deleted',
+        ),
+      ],
+    );
+  });
+
   group('delete (AC13)', () {
     blocTest<NoteEditorCubit, NoteEditorState>(
       'emits [deleting, deleted]',

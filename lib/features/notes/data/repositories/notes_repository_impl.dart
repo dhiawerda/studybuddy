@@ -27,17 +27,26 @@ class NotesRepositoryImpl implements NotesRepository {
   }
 
   @override
-  Stream<List<Note>> watchNotes(String subjectId) => withFailures(
-    _notes(subjectId)
-        .orderBy('updatedAt', descending: true)
-        .snapshots()
-        .map(
-          (snapshot) => [
-            for (final doc in snapshot.docs)
-              NoteModel.fromMap(doc.id, subjectId, doc.data()).toEntity(),
-          ],
-        ),
-  );
+  Stream<List<Note>> watchNotes(String subjectId) {
+    final CollectionReference<Map<String, dynamic>> notes;
+    try {
+      notes = _notes(subjectId);
+    } on Failure catch (failure) {
+      // Signed out: report it on the stream, where the Cubit listens.
+      return Stream.error(failure);
+    }
+    return withFailures(
+      notes
+          .orderBy('updatedAt', descending: true)
+          .snapshots()
+          .map(
+            (snapshot) => [
+              for (final doc in snapshot.docs)
+                NoteModel.fromMap(doc.id, subjectId, doc.data()).toEntity(),
+            ],
+          ),
+    );
+  }
 
   @override
   Future<Note> getNote({
@@ -82,6 +91,15 @@ class NotesRepositoryImpl implements NotesRepository {
     required String title,
     required String content,
   }) async {
+    final doc = _notes(subjectId).doc(noteId);
+    // queueWrite drops server errors, so check first that the note still
+    // exists (deleted on another device → "This note was deleted"). Offline,
+    // get() answers from the local cache, so this never blocks.
+    try {
+      if (!(await doc.get()).exists) throw const NotFoundFailure(_deleted);
+    } on FirebaseException catch (e) {
+      throw firestoreFailure(e, notFound: _deleted);
+    }
     final model = NoteModel(
       id: noteId,
       subjectId: subjectId,
@@ -89,10 +107,7 @@ class NotesRepositoryImpl implements NotesRepository {
       content: content,
     );
     queueWrite(
-      _notes(subjectId).doc(noteId).update({
-        ...model.toMap(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      }),
+      doc.update({...model.toMap(), 'updatedAt': FieldValue.serverTimestamp()}),
     );
   }
 

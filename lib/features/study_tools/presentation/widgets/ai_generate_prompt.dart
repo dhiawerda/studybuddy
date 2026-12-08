@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/ai/ai_config.dart';
+import '../../domain/validators/study_tools_validators.dart';
 
 /// The idle state of a tab: nothing is generated until the user taps
 /// (AC1). Disabled with a hint when the note is too short (AC2).
@@ -15,8 +15,7 @@ class AiGeneratePrompt extends StatelessWidget {
     required this.onGenerate,
   });
 
-  static const String shortNoteHint =
-      'Write at least ${AiConfig.minNoteLength} characters to use AI tools';
+  static const String shortNoteHint = StudyToolsValidators.shortNoteMessage;
 
   final IconData icon;
   final String title;

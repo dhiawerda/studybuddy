@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../../core/error/failure.dart';
+import '../../../../core/error/firestore_failure.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../models/app_user_model.dart';
@@ -12,6 +13,8 @@ class AuthRepositoryImpl implements AuthRepository {
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
+
+  static const String _profileNotFound = 'Profile not found.';
 
   DocumentReference<Map<String, dynamic>> _userDoc(String uid) =>
       _firestore.collection('users').doc(uid);
@@ -36,7 +39,7 @@ class AuthRepositoryImpl implements AuthRepository {
       if (data == null) return _fromAuthUser(user);
       return AppUserModel.fromMap(user.uid, data).toEntity();
     } on FirebaseException catch (e) {
-      throw _firestoreFailure(e);
+      throw firestoreFailure(e, notFound: _profileNotFound);
     }
   }
 
@@ -125,7 +128,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await _userDoc(user.uid)
           .set({'displayName': name}, SetOptions(merge: true));
     } on FirebaseException catch (e) {
-      throw _firestoreFailure(e);
+      throw firestoreFailure(e, notFound: _profileNotFound);
     }
     return AppUser(id: user.uid, email: user.email ?? '', displayName: name);
   }
@@ -145,14 +148,5 @@ class AuthRepositoryImpl implements AuthRepository {
       'No connection. Try again.',
     ),
     _ => const AuthFailure('Something went wrong. Try again.'),
-  };
-
-  Failure _firestoreFailure(FirebaseException e) => switch (e.code) {
-    'unavailable' ||
-    'deadline-exceeded' => const NetworkFailure('No connection. Try again.'),
-    'permission-denied' ||
-    'unauthenticated' => const AuthFailure('Please sign in again.'),
-    'not-found' => const NotFoundFailure('Profile not found.'),
-    _ => const NetworkFailure('Something went wrong. Try again.'),
   };
 }

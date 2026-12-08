@@ -35,5 +35,10 @@ Stream<T> withFailures<T>(Stream<T> stream) => stream.transform(
 /// server would leave the UI spinning, and spec F2 § 7 says queued writes
 /// show no error. If the server later rejects the write, Firestore rolls the
 /// local change back and the live lists correct themselves.
+///
+/// On purpose, every error of [write] is dropped, server rejections
+/// included (`permission-denied`, `not-found`…): by then the user has left
+/// the screen. A caller that must report a rejection checks before calling
+/// this (see `NotesRepositoryImpl.updateNote`).
 void queueWrite(Future<void> write) =>
     unawaited(write.catchError((Object _) {}));

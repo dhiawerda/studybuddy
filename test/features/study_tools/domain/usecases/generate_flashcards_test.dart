@@ -29,4 +29,9 @@ void main() {
 
     expect(() => generateFlashcards(tLongNote), throwsA(isA<AiFailure>()));
   });
+
+  test('a note under 200 characters: ValidationFailure, no AI call (AC2)', () {
+    expect(() => generateFlashcards(tShortNote), throwsA(isShortNoteFailure));
+    verifyNever(() => ai.generateFlashcards(any()));
+  });
 }

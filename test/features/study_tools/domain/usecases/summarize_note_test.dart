@@ -60,4 +60,9 @@ void main() {
       ),
     );
   });
+
+  test('a note under 200 characters: ValidationFailure, no AI call (AC2)', () {
+    expect(() => summarizeNote(tShortNote), throwsA(isShortNoteFailure));
+    verifyNever(() => ai.summarize(any()));
+  });
 }

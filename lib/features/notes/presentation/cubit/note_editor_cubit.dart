@@ -100,6 +100,15 @@ class NoteEditorCubit extends Cubit<NoteEditorState> {
       }
       if (isClosed) return;
       emit(state.copyWith(status: NoteEditorStatus.saved));
+    } on NotFoundFailure catch (failure) {
+      // Deleted on another device: the page shows the message and leaves.
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: NoteEditorStatus.notFound,
+          errorMessage: failure.message,
+        ),
+      );
     } on Failure catch (failure) {
       if (isClosed) return;
       emit(

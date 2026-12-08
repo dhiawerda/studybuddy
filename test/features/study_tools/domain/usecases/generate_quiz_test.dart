@@ -29,4 +29,9 @@ void main() {
 
     expect(() => generateQuiz(tLongNote), throwsA(isA<AiFailure>()));
   });
+
+  test('a note under 200 characters: ValidationFailure, no AI call (AC2)', () {
+    expect(() => generateQuiz(tShortNote), throwsA(isShortNoteFailure));
+    verifyNever(() => ai.generateQuiz(any()));
+  });
 }

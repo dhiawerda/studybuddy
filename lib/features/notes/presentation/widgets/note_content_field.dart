@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/format/app_format.dart';
 import '../../domain/validators/note_validators.dart';
-import 'note_format.dart';
 
 /// "Content" label, a tall multiline field and a live "x / 20 000" counter
 /// (AC9). Fills the space it is given.
@@ -37,8 +37,8 @@ class NoteContentField extends StatelessWidget {
             buildCounter:
                 (_, {required currentLength, required isFocused, maxLength}) =>
                     Text(
-                      '${NoteFormat.count(currentLength)} / '
-                      '${NoteFormat.count(maxLength ?? 0)}',
+                      '${AppFormat.count(currentLength)} / '
+                      '${AppFormat.count(maxLength ?? 0)}',
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
