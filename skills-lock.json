@@ -1,0 +1,101 @@
+{
+  "skills": {
+    "bloc": {
+      "commit": "ced864ab5189956dbf719a84011c24d860092116",
+      "computedHash": "796e55f1b8105890e6f0b4289aa82c4a80f1ac25158edf88a661aa3f3d0404cd",
+      "installMode": "copy",
+      "skillPath": "skills/bloc/SKILL.md",
+      "source": "evanca/flutter-ai-rules",
+      "sourceType": "github"
+    },
+    "dart-run-static-analysis": {
+      "commit": "f8b0bb938461e87c0fd0bd440f9777b7febc6c76",
+      "computedHash": "fa93216b2e985fe86cffbc7f9734361205cbe6c7c8d46b21a87beea19bea2066",
+      "installMode": "copy",
+      "skillPath": "skills/dart-run-static-analysis/SKILL.md",
+      "source": "dart-lang/skills",
+      "sourceType": "github"
+    },
+    "dart-use-pattern-matching": {
+      "commit": "f8b0bb938461e87c0fd0bd440f9777b7febc6c76",
+      "computedHash": "f04e10a491637ab3ffaa4fa49964090d03e8521c9eff7410f7bd37c7eb3d40a7",
+      "installMode": "copy",
+      "skillPath": "skills/dart-use-pattern-matching/SKILL.md",
+      "source": "dart-lang/skills",
+      "sourceType": "github"
+    },
+    "firebase-ai-logic-basics": {
+      "commit": "c95b90106b8264b009bc7011eb5a407bd99c8d77",
+      "computedHash": "8f2d7f90f94a8dc429b41c021d11e06f881e8ee92d26f760c384c374b1796e88",
+      "installMode": "copy",
+      "skillPath": "skills/firebase-ai-logic-basics/SKILL.md",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    },
+    "firebase-auth-basics": {
+      "commit": "c95b90106b8264b009bc7011eb5a407bd99c8d77",
+      "computedHash": "0ec2e13f1492b5552c5db962c67f1b0d9b2c8f1c424d71ffa726ee26c751b683",
+      "installMode": "copy",
+      "skillPath": "skills/firebase-auth-basics/SKILL.md",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    },
+    "flutter-add-widget-test": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "5cfab5fd20d6b84e28e9b9cc278ac0c3fb2c89a7e850f2b900749b14cb367bbf",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-add-widget-test/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-fix-layout-issues": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "66c9d468f894704bfd760c9c6f60651e634fadb099f1977ab9d4e2bf73eb5fc1",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-fix-layout-issues/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-setup-declarative-routing": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "566264ee0f746a8b4d571a0dec69d3d3f09c246591a3393d1fb67783661465bf",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-setup-declarative-routing/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "mocktail": {
+      "commit": "ced864ab5189956dbf719a84011c24d860092116",
+      "computedHash": "23954de99c7d80fb5b05553b61689a392b10e4ed4b0cbd7a6de7d1f990c337e0",
+      "installMode": "copy",
+      "skillPath": "skills/mocktail/SKILL.md",
+      "source": "evanca/flutter-ai-rules",
+      "sourceType": "github"
+    },
+    "test-driven-development": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "2782702b2cf69ace085ed30d067b6f8bfd2d777ad51770fc5bdae9cb5c1b5c04",
+      "installMode": "copy",
+      "skillPath": "skills/test-driven-development/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "testing": {
+      "commit": "ced864ab5189956dbf719a84011c24d860092116",
+      "computedHash": "1a1767ed80a0a2ff5a1d3a70768543bbd8a2ef15cb05bcc8a84cea57b958a635",
+      "installMode": "copy",
+      "skillPath": "skills/testing/SKILL.md",
+      "source": "evanca/flutter-ai-rules",
+      "sourceType": "github"
+    },
+    "writing-plans": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "ef082ddb5354d736059397133b3682e8a0c85c57906affe47c9da354cbb7c91e",
+      "installMode": "copy",
+      "skillPath": "skills/writing-plans/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
