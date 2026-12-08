@@ -1,41 +1,37 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:studybuddy/core/router/app_router.dart';
 
 void main() {
-  late GoRouter router;
+  group('redirect when signed out (AC8)', () {
+    String? redirect(String location) =>
+        AppRouter.redirect(isSignedIn: false, location: location);
 
-  setUp(() => router = AppRouter.createRouter());
-  tearDown(() => router.dispose());
+    test('protected routes go to /login', () {
+      expect(redirect(AppRouter.subjects), AppRouter.login);
+      expect(redirect(AppRouter.profile), AppRouter.login);
+      expect(redirect(AppRouter.study('s1', 'n1')), AppRouter.login);
+    });
 
-  Future<void> pumpRouter(WidgetTester tester) =>
-      tester.pumpWidget(MaterialApp.router(routerConfig: router));
-
-  testWidgets('starts on the login route', (tester) async {
-    await pumpRouter(tester);
-
-    expect(router.state.matchedLocation, AppRouter.login);
-    expect(find.text('Login'), findsOneWidget);
+    test('auth pages stay where they are', () {
+      expect(redirect(AppRouter.login), isNull);
+      expect(redirect(AppRouter.register), isNull);
+      expect(redirect(AppRouter.forgotPassword), isNull);
+    });
   });
 
-  testWidgets('opens the new-note route before the note-id route', (
-    tester,
-  ) async {
-    await pumpRouter(tester);
+  group('redirect when signed in (AC4, AC7)', () {
+    String? redirect(String location) =>
+        AppRouter.redirect(isSignedIn: true, location: location);
 
-    router.go(AppRouter.newNote('s1'));
-    await tester.pumpAndSettle();
+    test('/login and /register go to /subjects', () {
+      expect(redirect(AppRouter.login), AppRouter.subjects);
+      expect(redirect(AppRouter.register), AppRouter.subjects);
+    });
 
-    expect(find.text('New note'), findsOneWidget);
-  });
-
-  testWidgets('opens the study hub nested under a note', (tester) async {
-    await pumpRouter(tester);
-
-    router.go(AppRouter.study('s1', 'n1'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Study hub'), findsOneWidget);
+    test('protected routes stay where they are', () {
+      expect(redirect(AppRouter.subjects), isNull);
+      expect(redirect(AppRouter.profile), isNull);
+      expect(redirect(AppRouter.newNote('s1')), isNull);
+    });
   });
 }

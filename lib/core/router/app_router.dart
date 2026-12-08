@@ -1,10 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Route paths (docs/product/features.md § Screen map) and router factory.
-///
-/// Bootstrap version: every route shows a placeholder. Features replace the
-/// placeholders with real pages, and F1 adds the auth `redirect`.
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/profile_page.dart';
+import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/notes/presentation/pages/note_editor_page.dart';
+import '../../features/notes/presentation/pages/subject_notes_page.dart';
+import '../../features/study_tools/presentation/pages/study_hub_page.dart';
+import '../../features/subjects/presentation/pages/subjects_page.dart';
+import 'auth_refresh_listenable.dart';
+
+/// Route paths (docs/product/features.md § Screen map), auth redirect and
+/// router factory.
 abstract final class AppRouter {
   static const String login = '/login';
   static const String register = '/register';
@@ -19,57 +26,73 @@ abstract final class AppRouter {
   static String study(String subjectId, String noteId) =>
       '/subjects/$subjectId/notes/$noteId/study';
 
-  static GoRouter createRouter() => GoRouter(
-    initialLocation: login,
-    routes: [
-      GoRoute(path: login, builder: (_, _) => const _Placeholder('Login')),
-      GoRoute(
-        path: register,
-        builder: (_, _) => const _Placeholder('Register'),
-      ),
-      GoRoute(
-        path: forgotPassword,
-        builder: (_, _) => const _Placeholder('Forgot password'),
-      ),
-      GoRoute(path: profile, builder: (_, _) => const _Placeholder('Profile')),
-      GoRoute(
-        path: subjects,
-        builder: (_, _) => const _Placeholder('Subjects'),
+  static const _publicRoutes = {login, register, forgotPassword};
+
+  /// Signed out → `/login` (except public auth pages).
+  /// Signed in on `/login` or `/register` → `/subjects`.
+  static String? redirect({
+    required bool isSignedIn,
+    required String location,
+  }) {
+    if (!isSignedIn) return _publicRoutes.contains(location) ? null : login;
+    if (location == login || location == register) return subjects;
+    return null;
+  }
+
+  static GoRouter createRouter({required AuthRefreshListenable auth}) =>
+      GoRouter(
+        initialLocation: subjects,
+        refreshListenable: auth,
+        redirect: (_, state) => redirect(
+          isSignedIn: auth.isSignedIn,
+          location: state.matchedLocation,
+        ),
         routes: [
+          GoRoute(path: login, builder: (_, _) => const LoginPage()),
+          GoRoute(path: register, builder: (_, _) => const RegisterPage()),
           GoRoute(
-            path: ':subjectId',
-            builder: (_, _) => const _Placeholder('Subject notes'),
+            path: forgotPassword,
+            builder: (_, _) => const ForgotPasswordPage(),
+          ),
+          GoRoute(path: profile, builder: (_, _) => const ProfilePage()),
+          GoRoute(
+            path: subjects,
+            builder: (_, _) => const SubjectsPage(),
             routes: [
               GoRoute(
-                path: 'notes/new',
-                builder: (_, _) => const _Placeholder('New note'),
-              ),
-              GoRoute(
-                path: 'notes/:noteId',
-                builder: (_, _) => const _Placeholder('Edit note'),
+                path: ':subjectId',
+                builder: (_, state) =>
+                    SubjectNotesPage(subjectId: _subjectId(state)),
                 routes: [
+                  // Before ':noteId', so 'new' is not read as a note id.
                   GoRoute(
-                    path: 'study',
-                    builder: (_, _) => const _Placeholder('Study hub'),
+                    path: 'notes/new',
+                    builder: (_, state) =>
+                        NoteEditorPage(subjectId: _subjectId(state)),
+                  ),
+                  GoRoute(
+                    path: 'notes/:noteId',
+                    builder: (_, state) => NoteEditorPage(
+                      subjectId: _subjectId(state),
+                      noteId: state.pathParameters['noteId'],
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'study',
+                        builder: (_, state) => StudyHubPage(
+                          subjectId: _subjectId(state),
+                          noteId: state.pathParameters['noteId']!,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ],
           ),
         ],
-      ),
-    ],
-  );
-}
+      );
 
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
-    body: const Center(child: Text('Coming soon')),
-  );
+  static String _subjectId(GoRouterState state) =>
+      state.pathParameters['subjectId']!;
 }

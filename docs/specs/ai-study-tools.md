@@ -19,26 +19,26 @@ Turn a passive note into active revision: a short summary to re-read, a quiz to 
 ## 3. Acceptance criteria
 
 **Study hub (`/subjects/:subjectId/notes/:noteId/study`)**
-- [ ] **AC1** — The hub shows the note title and 3 tabs: *Summary*, *Quiz*, *Flashcards*. Nothing is generated automatically: each tab has a *Generate* button.
-- [ ] **AC2** — Given the note content is shorter than 200 characters, the *Generate* buttons are disabled with the hint "Write at least 200 characters to use AI tools".
+- [x] **AC1** — The hub shows the note title and 3 tabs: *Summary*, *Quiz*, *Flashcards*. Nothing is generated automatically: each tab has a *Generate* button.
+- [x] **AC2** — Given the note content is shorter than 200 characters, the *Generate* buttons are disabled with the hint "Write at least 200 characters to use AI tools".
 
 **Summary (F3.1, F3.4)**
-- [ ] **AC3** — When I tap *Generate summary*, I see a loading state, then a summary of 3–6 bullet points in the note's language, which is saved to `summary` and `summaryUpdatedAt`.
-- [ ] **AC4** — Given a saved summary exists, it is shown immediately when I open the tab, with its date and a *Regenerate* button.
-- [ ] **AC5** — Given the note was edited after the summary (`updatedAt > summaryUpdatedAt`), I see "Your note changed since this summary".
+- [x] **AC3** — When I tap *Generate summary*, I see a loading state, then a summary of 3–6 bullet points in the note's language, which is saved to `summary` and `summaryUpdatedAt`.
+- [x] **AC4** — Given a saved summary exists, it is shown immediately when I open the tab, with its date and a *Regenerate* button.
+- [x] **AC5** — Given the note was edited after the summary (`updatedAt > summaryUpdatedAt`), I see "Your note changed since this summary".
 
 **Quiz (F3.2)**
-- [ ] **AC6** — When I tap *Generate quiz*, I get exactly 5 multiple-choice questions, each with 4 options and exactly 1 correct answer.
-- [ ] **AC7** — I answer one question at a time. After answering I see right/wrong and a one-sentence explanation.
-- [ ] **AC8** — At the end I see my score (x/5) and can *Retry same quiz* or *New quiz*.
+- [x] **AC6** — When I tap *Generate quiz*, I get exactly 5 multiple-choice questions, each with 4 options and exactly 1 correct answer.
+- [x] **AC7** — I answer one question at a time. After answering I see right/wrong and a one-sentence explanation.
+- [x] **AC8** — At the end I see my score (x/5) and can *Retry same quiz* or *New quiz*.
 
 **Flashcards (F3.3)** — Should
-- [ ] **AC9** — When I tap *Generate flashcards*, I get 8 cards (front: question or term, back: answer, ≤ 30 words).
-- [ ] **AC10** — Tapping a card flips it; swiping moves to the next; a counter shows `3 / 8`.
+- [x] **AC9** — When I tap *Generate flashcards*, I get 8 cards (front: question or term, back: answer, ≤ 30 words).
+- [x] **AC10** — Tapping a card flips it; swiping moves to the next; a counter shows `3 / 8`.
 
 **All tools**
-- [ ] **AC11** — If generation fails or the response is not valid, I see "AI couldn't generate this. Try again." with a *Retry* button, and the app never crashes.
-- [ ] **AC12** — Only the note's title and content are sent to the model.
+- [x] **AC11** — If generation fails or the response is not valid, I see "AI couldn't generate this. Try again." with a *Retry* button, and the app never crashes.
+- [x] **AC12** — Only the note's title and content are sent to the model.
 
 ## 4. UI
 
@@ -78,6 +78,13 @@ final quizSchema = Schema.object(properties: {
 - presentation: `SummaryCubit`, `QuizCubit` (holds current index, answers, score), `FlashcardsCubit`; `StudyHubPage` + 3 tab widgets
 - main.dart: activate **App Check** before using AI (debug provider in development)
 
+> **Deviations (approved by the developer, 2026-12-08):**
+> - An extra `StudyHubCubit` loads the note (via `GetNote`) for the hub: all three tabs need its title and content, and passing the note from the editor would not survive a reload and could carry unsaved text.
+> - The `Note` entity gets `summaryUpdatedAt` (already in the Firestore data model, `docs/architecture.md` § 8) for AC4's date and AC5's "note changed" check.
+> - Model chosen by the developer (the teacher left it open): `gemini-3.8-flash`, Stable on the Gemini Developer API, checked on the Firebase AI Logic models page on 2026-12-08.
+>
+> **Deviation (approved by the developer, 2026-12-09):** `minNoteLength = 200` lives in the study_tools domain (`StudyToolsValidators.minNoteLength`), not in `ai_config.dart`. The use cases enforce AC2, and the domain may only import `core/error`.
+
 ## 7. Errors and edge cases
 
 | Situation | Expected behavior |
@@ -101,4 +108,4 @@ AI tutor chat, open-source models via OpenRouter / Groq (v2), saving quizzes, sp
 
 ## 10. Open questions
 
-- Teacher to confirm the Gemini model to put in `ai_config.dart` at the start of the AI session (models are retired often).
+- ~~Teacher to confirm the Gemini model~~ Resolved 2026-12-08: the teacher left the choice to the student; `gemini-3.8-flash` (see the § 6 note).
