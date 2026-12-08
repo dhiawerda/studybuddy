@@ -181,6 +181,18 @@ abstract final class AppTheme {
           textStyle: text.labelLarge?.copyWith(fontSize: 15),
         ),
       ),
+      // Underline tabs, as in the Stitch study hub screens.
+      tabBarTheme: TabBarThemeData(
+        labelColor: _colors.primary,
+        unselectedLabelColor: _colors.onSurfaceVariant,
+        labelStyle: text.labelLarge?.copyWith(fontSize: 15),
+        unselectedLabelStyle: text.labelLarge?.copyWith(fontSize: 15),
+        indicator: UnderlineTabIndicator(
+          borderSide: BorderSide(color: _colors.primary, width: 3),
+        ),
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: _colors.outlineVariant,
+      ),
       cardTheme: CardThemeData(
         color: _colors.surfaceContainerLow,
         elevation: 0,

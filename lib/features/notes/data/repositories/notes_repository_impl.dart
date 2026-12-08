@@ -103,4 +103,19 @@ class NotesRepositoryImpl implements NotesRepository {
   }) async {
     queueWrite(_notes(subjectId).doc(noteId).delete());
   }
+
+  @override
+  Future<void> updateSummary({
+    required String subjectId,
+    required String noteId,
+    required String summary,
+  }) async {
+    // Not 'updatedAt': the note itself did not change (spec F3 AC5).
+    queueWrite(
+      _notes(subjectId).doc(noteId).update({
+        'summary': summary,
+        'summaryUpdatedAt': FieldValue.serverTimestamp(),
+      }),
+    );
+  }
 }

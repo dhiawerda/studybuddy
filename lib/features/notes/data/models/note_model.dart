@@ -13,6 +13,7 @@ class NoteModel {
     required this.content,
     this.summary,
     this.updatedAt,
+    this.summaryUpdatedAt,
   });
 
   factory NoteModel.fromMap(
@@ -27,6 +28,7 @@ class NoteModel {
     summary: map['summary'] as String?,
     // Null while the server timestamp is still pending.
     updatedAt: (map['updatedAt'] as Timestamp?)?.toDate(),
+    summaryUpdatedAt: (map['summaryUpdatedAt'] as Timestamp?)?.toDate(),
   );
 
   final String id;
@@ -35,6 +37,7 @@ class NoteModel {
   final String content;
   final String? summary;
   final DateTime? updatedAt;
+  final DateTime? summaryUpdatedAt;
 
   /// The fields the editor writes (title and content only).
   Map<String, dynamic> toMap() => {'title': title, 'content': content};
@@ -46,5 +49,6 @@ class NoteModel {
     content: content,
     summary: summary,
     updatedAt: updatedAt,
+    summaryUpdatedAt: summaryUpdatedAt,
   );
 }

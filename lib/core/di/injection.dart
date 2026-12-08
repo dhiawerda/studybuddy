@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
@@ -32,7 +33,17 @@ import '../../features/subjects/domain/usecases/create_subject.dart';
 import '../../features/subjects/domain/usecases/delete_subject.dart';
 import '../../features/subjects/domain/usecases/rename_subject.dart';
 import '../../features/subjects/domain/usecases/watch_subjects.dart';
+import '../../features/study_tools/data/repositories/study_ai_repository_impl.dart';
+import '../../features/study_tools/domain/repositories/study_ai_repository.dart';
+import '../../features/study_tools/domain/usecases/generate_flashcards.dart';
+import '../../features/study_tools/domain/usecases/generate_quiz.dart';
+import '../../features/study_tools/domain/usecases/summarize_note.dart';
+import '../../features/study_tools/presentation/cubit/flashcards_cubit.dart';
+import '../../features/study_tools/presentation/cubit/quiz_cubit.dart';
+import '../../features/study_tools/presentation/cubit/study_hub_cubit.dart';
+import '../../features/study_tools/presentation/cubit/summary_cubit.dart';
 import '../../features/subjects/presentation/cubit/subjects_cubit.dart';
+import '../ai/ai_config.dart';
 
 /// Service locator used by the whole app.
 final sl = GetIt.instance;
@@ -48,6 +59,7 @@ Future<void> initDependencies() async {
   _initAuth();
   _initSubjects();
   _initNotes();
+  _initStudyTools();
 }
 
 void _initAuth() {
@@ -94,4 +106,22 @@ void _initNotes() {
     ..registerLazySingleton(() => DeleteNote(sl()))
     ..registerFactory(() => NotesCubit(sl(), sl(), sl(), sl(), sl()))
     ..registerFactory(() => NoteEditorCubit(sl(), sl(), sl(), sl()));
+}
+
+void _initStudyTools() {
+  sl
+    // Gemini Developer API backend; App Check tokens are added automatically.
+    ..registerLazySingleton<GenerativeModel>(
+      () => FirebaseAI.googleAI().generativeModel(model: AiConfig.model),
+    )
+    ..registerLazySingleton<StudyAiRepository>(
+      () => StudyAiRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => SummarizeNote(sl(), sl()))
+    ..registerLazySingleton(() => GenerateQuiz(sl()))
+    ..registerLazySingleton(() => GenerateFlashcards(sl()))
+    ..registerFactory(() => StudyHubCubit(sl()))
+    ..registerFactory(() => SummaryCubit(sl()))
+    ..registerFactory(() => QuizCubit(sl()))
+    ..registerFactory(() => FlashcardsCubit(sl()));
 }

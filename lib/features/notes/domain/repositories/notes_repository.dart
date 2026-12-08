@@ -21,4 +21,11 @@ abstract interface class NotesRepository {
   });
 
   Future<void> deleteNote({required String subjectId, required String noteId});
+
+  /// Saves an AI summary on the note, with `summaryUpdatedAt` (spec F3).
+  Future<void> updateSummary({
+    required String subjectId,
+    required String noteId,
+    required String summary,
+  });
 }

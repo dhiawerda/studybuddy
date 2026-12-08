@@ -8,6 +8,7 @@ class Note extends Equatable {
     required this.content,
     this.summary,
     this.updatedAt,
+    this.summaryUpdatedAt,
   });
 
   final String id;
@@ -20,6 +21,10 @@ class Note extends Equatable {
 
   /// Null for a moment after saving, until Firestore sets the server time.
   final DateTime? updatedAt;
+
+  /// When [summary] was generated (F3). Null when there is no summary, or for
+  /// a moment after saving, until Firestore sets the server time.
+  final DateTime? summaryUpdatedAt;
 
   @override
   List<Object?> get props => [

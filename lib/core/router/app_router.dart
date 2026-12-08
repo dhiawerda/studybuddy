@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
@@ -7,11 +6,12 @@ import '../../features/auth/presentation/pages/profile_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/notes/presentation/pages/note_editor_page.dart';
 import '../../features/notes/presentation/pages/subject_notes_page.dart';
+import '../../features/study_tools/presentation/pages/study_hub_page.dart';
 import '../../features/subjects/presentation/pages/subjects_page.dart';
 import 'auth_refresh_listenable.dart';
 
 /// Route paths (docs/product/features.md § Screen map), auth redirect and
-/// router factory. F3 replaces the study placeholder.
+/// router factory.
 abstract final class AppRouter {
   static const String login = '/login';
   static const String register = '/register';
@@ -79,7 +79,10 @@ abstract final class AppRouter {
                     routes: [
                       GoRoute(
                         path: 'study',
-                        builder: (_, _) => const _Placeholder('Study hub'),
+                        builder: (_, state) => StudyHubPage(
+                          subjectId: _subjectId(state),
+                          noteId: state.pathParameters['noteId']!,
+                        ),
                       ),
                     ],
                   ),
@@ -92,17 +95,4 @@ abstract final class AppRouter {
 
   static String _subjectId(GoRouterState state) =>
       state.pathParameters['subjectId']!;
-}
-
-/// Temporary screen until F3 builds the study hub.
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
-    body: const Center(child: Text('Coming soon')),
-  );
 }

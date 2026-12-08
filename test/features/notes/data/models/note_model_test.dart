@@ -37,4 +37,15 @@ void main() {
 
     expect(model.toMap(), {'title': 'BFS', 'content': 'Queue'});
   });
+
+  test('reads summaryUpdatedAt (F3 AC4, AC5)', () {
+    final model = NoteModel.fromMap('note-1', 'sub-1', {
+      'title': 'T',
+      'content': '',
+      'summary': '• One',
+      'summaryUpdatedAt': Timestamp.fromDate(DateTime(2026, 12, 9)),
+    });
+
+    expect(model.toEntity().summaryUpdatedAt, DateTime(2026, 12, 9));
+  });
 }
